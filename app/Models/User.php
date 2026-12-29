@@ -57,6 +57,6 @@ class User extends Authenticatable
         return $this->hasOne(Staff::class);
     }
     public function hasPermission(string $name): bool{
-        return $this->role()->hasPermission($name);
+        return $this->role->hasPermission($name);
     }
 }
