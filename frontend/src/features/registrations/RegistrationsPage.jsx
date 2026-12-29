@@ -52,7 +52,7 @@ function rowActions(registration, run, can) {
         </button>
       )}
       {can('registration.update') && (
-        <button className="text-amber-600"
+        <button className="p-2 rounded-lg bg-gray-400 text-white"
           onClick={() => {
             if (window.confirm('Cancel this registration?')) {
               run(() => api.put(`/registrations/${registration.id}`, { status: 'cancelled' }))
