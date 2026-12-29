@@ -11,6 +11,7 @@ import PaymentsPage from './features/payments/PaymentsPage'
 import StaffPage from './features/staff/StaffPage'
 import UsersPage from './features/users/UsersPage'
 import RolesPage from './features/roles/RolesPage'
+import EventsPage from './features/events/EventsPage'
 // Only logged-in users can see the pages inside
 function Protected() {
   const { user, loading } = useAuth()
@@ -36,6 +37,7 @@ export default function App() {
           <Route element={<Protected />}>
             <Route path="/" element={<Home />} />
             <Route path="/venues" element={<VenuesPage />} />
+            <Route path="/events" element={<EventsPage />} />
             <Route path="/ticket-types" element={<TicketTypesPage />} />
             <Route path="/attendees" element={<AttendeesPage />} />
             <Route path="/registrations" element={<RegistrationsPage />} />
