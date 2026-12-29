@@ -3,7 +3,14 @@ import Layout from './components/Layout'
 import AuthProvider from './features/auth/AuthProvider'
 import LoginPage from './features/auth/LoginPage'
 import { useAuth } from './features/auth/authContext'
-
+import VenuesPage from './features/venues/VenuesPage'
+import TicketTypesPage from './features/ticket-types/TicketTypesPage'
+import AttendeesPage from './features/attendees/AttendeesPage'
+import RegistrationsPage from './features/registrations/RegistrationsPage'
+import PaymentsPage from './features/payments/PaymentsPage'
+import StaffPage from './features/staff/StaffPage'
+import UsersPage from './features/users/UsersPage'
+import RolesPage from './features/roles/RolesPage'
 // Only logged-in users can see the pages inside
 function Protected() {
   const { user, loading } = useAuth()
@@ -28,6 +35,14 @@ export default function App() {
 
           <Route element={<Protected />}>
             <Route path="/" element={<Home />} />
+            <Route path="/venues" element={<VenuesPage />} />
+            <Route path="/ticket-types" element={<TicketTypesPage />} />
+            <Route path="/attendees" element={<AttendeesPage />} />
+            <Route path="/registrations" element={<RegistrationsPage />} />
+            <Route path="/payments" element={<PaymentsPage />} />
+            <Route path="/staff" element={<StaffPage />} />
+            <Route path="/users" element={<UsersPage />} />
+            <Route path="/roles" element={<RolesPage />} />
             <Route path="*" element={<p>This page is not built yet.</p>} />
           </Route>
         </Routes>
