@@ -15,6 +15,6 @@ const fields = [
 export default function VenuesPage() {
   return (
     <CrudPage title="Venues" endpoint="/venues" permission="venue"
-      columns={columns} fields={fields} />
+      columns={columns} fields={fields}/>
   )
 }

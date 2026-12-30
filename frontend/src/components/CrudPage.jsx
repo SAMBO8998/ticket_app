@@ -101,7 +101,7 @@ export default function CrudPage({
       </div>
 
       {searchable && (
-        <input placeholder="Search..." value={search} className="sm:max-w-sm"
+        <input placeholder="Search..." value={search} className="sm:max-w-sm border border-black"
           onChange={(e) => { setSearch(e.target.value); setPage(1) }} />
       )}
 
