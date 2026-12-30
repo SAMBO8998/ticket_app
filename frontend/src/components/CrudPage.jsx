@@ -4,16 +4,18 @@ import { useAuth } from '../features/auth/authContext'
 import Modal from './Modal'
 import FormField from './FormField'
 
+const PER_PAGE = 10
+
 export default function CrudPage({
   title, endpoint, permission, columns, fields,
-  toForm, rowActions, searchable = false,
+  toForm, rowActions,
 }) {
   const { can } = useAuth()
   const [rows, setRows] = useState([])
   const [page, setPage] = useState(1)
-  const [lastPage, setLastPage] = useState(1)
   const [search, setSearch] = useState('')
   const [version, setVersion] = useState(0)
+  const [loading, setLoading] = useState(true)
   const [editing, setEditing] = useState(null) // null = form closed
   const [form, setForm] = useState({})
   const [error, setError] = useState('')
@@ -21,17 +23,50 @@ export default function CrudPage({
 
   const reload = () => setVersion((v) => v + 1)
 
+  // Load every page from the API, so search and totals cover all records
   useEffect(() => {
-    api.get(endpoint, { params: { page, search: search || undefined } })
-      .then(({ data }) => {
-        // Some endpoints are paginated, others return a plain list
-        setRows(data.data ?? data)
-        setLastPage(data.last_page ?? 1)
-        // Step back if the last row of a page was deleted
-        if (data.last_page && page > data.last_page) setPage(data.last_page)
-      })
-      .catch((err) => setError(errorMessage(err)))
-  }, [endpoint, page, search, version])
+    let ignore = false
+
+    async function load() {
+      const { data } = await api.get(endpoint)
+      let all = data.data ?? data // some endpoints return a plain list
+      if (ignore) return
+
+      // Show the first records immediately
+      setRows(all)
+      setLoading(false)
+
+      for (let p = 2; p <= (data.last_page ?? 1); p++) {
+        const next = await api.get(endpoint, { params: { page: p } })
+        if (ignore) return
+        all = all.concat(next.data.data)
+        setRows(all)
+      }
+    }
+
+    load().catch((err) => {
+      setError(errorMessage(err))
+      setLoading(false)
+    })
+
+    return () => { ignore = true }
+  }, [endpoint, version])
+
+  // Search looks at the text of every column
+  const keyword = search.trim().toLowerCase()
+  const filtered = rows.filter((row) =>
+    columns.some((column) =>
+      String(column.value(row) ?? '').toLowerCase().includes(keyword)))
+
+  const lastPage = Math.max(1, Math.ceil(filtered.length / PER_PAGE))
+  const currentPage = Math.min(page, lastPage)
+  const visibleRows = filtered.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE)
+
+  // Summary cards: total, plus one card for each status
+  const stats = { Total: rows.length }
+  rows.forEach((row) => {
+    if (row.status) stats[row.status] = (stats[row.status] ?? 0) + 1
+  })
 
   function openForm(row) {
     const values = {}
@@ -100,10 +135,18 @@ export default function CrudPage({
         )}
       </div>
 
-      {searchable && (
-        <input placeholder="Search..." value={search} className="sm:max-w-sm border border-black"
-          onChange={(e) => { setSearch(e.target.value); setPage(1) }} />
-      )}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {Object.entries(stats).map(([label, count]) => (
+          <div key={label} className="rounded-xl bg-blue-500 p-4 shadow text-white">
+            <p className="text-sm capitalize text-white">{label}</p>
+            <p className="text-2xl font-bold">{count}</p>
+          </div>
+        ))}
+      </div>
+
+      <input placeholder={`Search ${title.toLowerCase()}...`} value={search}
+        className="border border-slate-300 bg-white sm:max-w-sm"
+        onChange={(e) => { setSearch(e.target.value); setPage(1) }} />
 
       {error && <p className="rounded-lg bg-red-50 p-3 text-red-700">{error}</p>}
 
@@ -117,7 +160,7 @@ export default function CrudPage({
             </tr>
           </thead>
           <tbody className="block space-y-3 md:table-row-group">
-            {rows.map((row) => (
+            {visibleRows.map((row) => (
               <tr key={row.id}
                 className="block rounded-xl bg-white shadow md:table-row md:rounded-none md:border-t md:border-slate-200 md:shadow-none">
                 {columns.map((column) => (
@@ -129,17 +172,17 @@ export default function CrudPage({
                 <td className="flex flex-wrap justify-end gap-4 border-t border-slate-100 px-4 py-3 md:table-cell md:space-x-3 md:whitespace-nowrap md:border-0 md:p-3">
                   {rowActions?.(row, run, can)}
                   {can(`${permission}.update`) && (
-                    <button onClick={() => openForm(row)} className="p-2 bg-blue-500 rounded-lg text-white"><i class="fa-solid fa-pen-to-square mr-1"></i>Edit</button>
+                    <button onClick={() => openForm(row)} className="p-2 bg-blue-500 rounded-lg text-white"><i className="fa-solid fa-pen-to-square mr-1"></i>Edit</button>
                   )}
                   {can(`${permission}.delete`) && (
-                    <button onClick={() => remove(row)} className="bg-red-600 p-2 text-white rounded-lg"><i class="fa-solid fa-trash mr-1"></i>Delete</button>
+                    <button onClick={() => remove(row)} className="bg-red-600 p-2 text-white rounded-lg"><i className="fa-solid fa-trash mr-1"></i>Delete</button>
                   )}
                 </td>
               </tr>
             ))}
-            {rows.length === 0 && (
+            {filtered.length === 0 && (
               <tr className="block md:table-row">
-                <td className="block p-3 text-slate-500 md:table-cell" colSpan={columns.length + 1}>No records.</td>
+                <td className="block p-4 text-slate-500 md:table-cell text-2xl" colSpan={columns.length + 1}>{loading ? 'Loading...' : 'No records.'}</td>
               </tr>
             )}
           </tbody>
@@ -148,10 +191,10 @@ export default function CrudPage({
 
       {lastPage > 1 && (
         <div className="flex items-center gap-3">
-          <button disabled={page === 1} onClick={() => setPage(page - 1)}
+          <button disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}
             className="disabled:opacity-40">← Previous</button>
-          <span>Page {page} of {lastPage}</span>
-          <button disabled={page === lastPage} onClick={() => setPage(page + 1)}
+          <span>Page {currentPage} of {lastPage}</span>
+          <button disabled={currentPage === lastPage} onClick={() => setPage(currentPage + 1)}
             className="disabled:opacity-40">Next →</button>
         </div>
       )}
