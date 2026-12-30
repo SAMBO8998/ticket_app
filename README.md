@@ -2,6 +2,15 @@
 
 Database System Course - Project 09
 
+## Features
+
+- Login and logout with role-based permissions
+- Dashboard with event, registration, check-in and revenue summaries (based on permissions)
+- CRUD for venues, events, ticket types, attendees, registrations, payments, staff, users and roles
+- Search and summary cards on each list page
+- Ticket capacity control and attendee check-in
+- Responsive layout for desktop and phone
+
 ## Technology
 
 - Backend: PHP 8.2+, Laravel 12 REST API, Laravel Sanctum
@@ -42,6 +51,8 @@ php artisan migrate:fresh --seed
 php artisan serve
 ```
 
+> `migrate:fresh` deletes all existing data in the database.
+
 ### 3. Frontend (second terminal)
 
 ```bash
@@ -61,6 +72,8 @@ Open http://localhost:5173
 | organizer2@example.com | Organizer      |
 | checkin@example.com    | Check-in Staff |
 
+These accounts are created by the seeder and are for testing only.
+
 ## Business rules
 
 - A ticket type cannot be sold beyond its capacity.
@@ -68,7 +81,7 @@ Open http://localhost:5173
 - One active registration per attendee per event.
 - Only published events accept registrations.
 - Organizers manage only their own events and related records.
-- Paid payments can only be refunded, not deleted.
+- A paid payment cannot be deleted; it can only be refunded.
 
 ## Assumptions
 
@@ -76,10 +89,16 @@ Open http://localhost:5173
 - Attendees are shared records, visible to users with `attendee.view`.
 - A paid payment covers the full ticket price.
 
+## Documentation
+
+- [Data dictionary, assumptions and schema](docs/DATABASE.md)
+- [Test report](docs/TEST_REPORT.md)
+
 ## References
 
 - Laravel: https://laravel.com/docs/12.x
 - React: https://react.dev
 - Vite: https://vite.dev
 - Tailwind CSS: https://tailwindcss.com/docs
+- Font Awesome: https://fontawesome.com
 - AI assistance: Claude (Anthropic) was used for design and code.
