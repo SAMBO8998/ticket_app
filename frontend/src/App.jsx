@@ -12,6 +12,7 @@
   import UsersPage from './features/users/UsersPage'
   import RolesPage from './features/roles/RolesPage'
   import EventsPage from './features/events/EventsPage'
+  import DashboardPage from './features/dashboard/DashboardPage'
   // Only logged-in users can see the pages inside
   function Protected() {
     const { user, loading } = useAuth()
@@ -19,12 +20,6 @@
     if (loading) return <p className="p-6">Loading...</p>
 
     return user ? <Layout /> : <Navigate to="/login" replace />
-  }
-
-  function Home() {
-    const { user } = useAuth()
-
-    return <h2 className="text-2xl font-bold">Welcome, {user.name} 👋</h2>
   }
 
   export default function App() {
@@ -35,7 +30,7 @@
             <Route path="/login" element={<LoginPage />} />
 
             <Route element={<Protected />}>
-              <Route path="/" element={<Home />} />
+              <Route path="/" element={<DashboardPage />} />
               <Route path="/venues" element={<VenuesPage />} />
               <Route path="/events" element={<EventsPage />} />
               <Route path="/ticket-types" element={<TicketTypesPage />} />

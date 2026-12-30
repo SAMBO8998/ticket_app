@@ -129,10 +129,10 @@ export default function CrudPage({
                 <td className="flex flex-wrap justify-end gap-4 border-t border-slate-100 px-4 py-3 md:table-cell md:space-x-3 md:whitespace-nowrap md:border-0 md:p-3">
                   {rowActions?.(row, run, can)}
                   {can(`${permission}.update`) && (
-                    <button onClick={() => openForm(row)} className="p-2 bg-blue-500 rounded-lg text-white"><i class="fa-solid fa-pen-to-square"></i>Edit</button>
+                    <button onClick={() => openForm(row)} className="p-2 bg-blue-500 rounded-lg text-white"><i class="fa-solid fa-pen-to-square mr-1"></i>Edit</button>
                   )}
                   {can(`${permission}.delete`) && (
-                    <button onClick={() => remove(row)} className="bg-red-600 p-2 text-white rounded-lg"><i class="fa-solid fa-trash"></i>Delete</button>
+                    <button onClick={() => remove(row)} className="bg-red-600 p-2 text-white rounded-lg"><i class="fa-solid fa-trash mr-1"></i>Delete</button>
                   )}
                 </td>
               </tr>

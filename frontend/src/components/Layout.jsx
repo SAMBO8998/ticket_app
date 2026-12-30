@@ -4,6 +4,7 @@ import { useAuth } from '../features/auth/authContext'
 
 // [URL, label, permission needed to see the link]
 const links = [
+  ['/', 'Dashboard', null],
   ['/venues', 'Venues', 'venue.view'],
   ['/events', 'Events', 'event.view'],
   ['/ticket-types', 'Ticket Types', 'ticket_type.view'],
@@ -57,11 +58,12 @@ export default function Layout() {
 
           <nav className="flex flex-col gap-1">
             {links
-              .filter(([, , permission]) => can(permission))
+              .filter(([, , permission]) => !permission || can(permission))
               .map(([to, label]) => (
                 <NavLink
                   key={to}
                   to={to}
+                  end={to === '/'}
                   onClick={() => setOpen(false)}
                   className={({ isActive }) =>
                     `group flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-150 ${
